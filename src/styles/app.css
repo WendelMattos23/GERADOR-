@@ -1,0 +1,360 @@
+:root {
+  --bg: #03070d;
+  --card: rgba(10, 18, 30, 0.75);
+  --card-2: rgba(8, 14, 24, 0.85);
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #ffffff;
+  --muted: rgba(255, 255, 255, 0.65);
+  --cyan: #00d9ff;
+  --green: #00ffb3;
+  --dark-input: rgba(5, 12, 22, 0.95);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Inter, system-ui, Arial, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #0f2a40, #070e18 50%, #03070d);
+  color: var(--text);
+  padding: 24px;
+}
+
+/* APP WRAPPER */
+.app {
+  max-width: 1200px;
+  margin: auto;
+  border-radius: 24px;
+  overflow: hidden;
+  background: rgba(3, 7, 13, 0.6);
+  border: 1px solid var(--border);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(20px);
+}
+
+/* HEADER */
+header {
+  padding: 30px;
+  background: linear-gradient(135deg, rgba(0, 217, 255, 0.12), rgba(0, 255, 179, 0.08));
+  border-bottom: 1px solid var(--border);
+}
+
+header h1 {
+  font-size: 2.1rem;
+  letter-spacing: 0.5px;
+}
+
+header p {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+/* LAYOUT */
+main {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 24px;
+  padding: 24px;
+}
+
+/* PANELS */
+.panel,
+.preview {
+  background: linear-gradient(145deg, var(--card), var(--card-2));
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
+}
+
+/* LABEL */
+label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 6px;
+  margin-top: 14px;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+/* INPUTS */
+select,
+textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--dark-input);
+  color: white;
+  outline: none;
+  transition: 0.2s ease;
+}
+
+select:focus,
+textarea:focus {
+  border-color: rgba(0, 217, 255, 0.5);
+  box-shadow: 0 0 0 3px rgba(0, 217, 255, 0.1);
+}
+
+textarea {
+  min-height: 220px;
+  resize: vertical;
+}
+
+/* BUTTONS */
+button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+button:hover {
+  transform: translateY(-2px);
+}
+
+.primary {
+  background: linear-gradient(135deg, #00d9ff, #00ffb3);
+  color: #031018;
+}
+
+.secondary {
+  background: rgba(255, 255, 255, 0.05);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.danger {
+  background: rgba(255, 80, 90, 0.12);
+  color: #ff6b75;
+  border: 1px solid rgba(255, 80, 90, 0.25);
+}
+
+/* PREVIEW HEADER */
+.previewTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.previewTop h2 {
+  font-size: 1.4rem;
+}
+
+.previewTop span {
+  background: rgba(0, 255, 179, 0.08);
+  color: var(--green);
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+/* GRID / LIST */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* CARD */
+.codeItem {
+  text-align: center;
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: 0.2s ease;
+}
+
+.codeItem:hover {
+  transform: translateY(-3px);
+  border-color: rgba(0, 217, 255, 0.25);
+}
+
+.barcodeBox {
+  background: white;
+  padding: 16px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.codeItem strong {
+  color: var(--green);
+  font-size: 1rem;
+  letter-spacing: 1px;
+}
+
+/* EMPTY */
+.empty {
+  padding: 60px;
+  text-align: center;
+  border: 2px dashed rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  color: var(--muted);
+}
+
+/* BACK TO TOP */
+.backToTop {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #00d9ff, #00ffb3);
+  color: #031018;
+  font-weight: 900;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(0, 255, 179, 0.25);
+  transition: 0.2s;
+  z-index: 999;
+}
+
+.backToTop:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px rgba(0, 255, 179, 0.35);
+}
+
+/* RESPONSIVO */
+@media (max-width: 850px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+}
+
+.nav {
+  margin-top: 15px;
+  display: flex;
+  gap: 10px;
+}
+
+.nav button {
+  width: auto;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.06);
+  color: white;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.card {
+  padding: 18px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.card h3 {
+  font-size: 0.9rem;
+  color: rgba(255,255,255,0.7);
+}
+
+.card p {
+  font-size: 1.8rem;
+  font-weight: 900;
+  margin-top: 6px;
+  color: #00ffb3;
+}
+
+.table {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+.row small {
+  display: block;
+  color: rgba(255,255,255,0.5);
+  margin-top: 4px;
+}
+
+.row button {
+  width: auto;
+  padding: 8px 12px;
+  background: rgba(255,80,90,0.15);
+  color: #ff6b75;
+  border: 1px solid rgba(255,80,90,0.3);
+}
+
+.backToTop {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: none;
+  cursor: pointer;
+  font-weight: 900;
+  color: #031018;
+  background: linear-gradient(135deg, #00d9ff, #00ffb3);
+  box-shadow: 0 12px 30px rgba(0, 255, 179, 0.25);
+  transition: 0.2s ease;
+  z-index: 999;
+}
+
+.backToTop:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px rgba(0, 255, 179, 0.35);
+}
+
+.codeItem button {
+  margin-top: 10px;
+  font-size: 0.85rem;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+textarea {
+  transition: 0.2s;
+}
+
+.codeItem {
+  transition: 0.2s ease;
+}
+
+.codeItem:hover {
+  transform: scale(1.02);
+}
