@@ -9,7 +9,10 @@ type Props = {
   driver: string;
   stock: StockItem[];
   size: SizeType;
+
   onBack: () => void;
+
+  onFinish: () => void;
 };
 
 function getConfig(size: SizeType) {
@@ -35,6 +38,7 @@ export default function DriverCodes({
   stock,
   size,
   onBack,
+  onFinish,
 }: Props) {
   const refs = useRef<
     (HTMLCanvasElement | null)[]
@@ -50,7 +54,8 @@ export default function DriverCodes({
    * DO MOTORISTA SELECIONADO
    */
   const codes = stock.filter(
-    (item) => item.driver === driver
+    (item) =>
+      item.driver === driver
   );
 
   /*
@@ -63,7 +68,8 @@ export default function DriverCodes({
     );
 
     codes.forEach((item, index) => {
-      const canvas = refs.current[index];
+      const canvas =
+        refs.current[index];
 
       if (!canvas) return;
 
@@ -90,7 +96,9 @@ export default function DriverCodes({
    * COPIAR UMA AWB
    */
   function copy(code: string) {
-    navigator.clipboard.writeText(code);
+    navigator.clipboard.writeText(
+      code
+    );
 
     setCopied(code);
 
@@ -107,13 +115,32 @@ export default function DriverCodes({
       .map((item) => item.code)
       .join("\n");
 
-    navigator.clipboard.writeText(text);
+    navigator.clipboard.writeText(
+      text
+    );
 
     setCopied("ALL");
 
     setTimeout(() => {
       setCopied(null);
     }, 1200);
+  }
+
+  /*
+   * FINALIZAR MOTORISTA
+   *
+   * Antes de finalizar, pergunta
+   * se o usuário realmente terminou.
+   */
+  function finishDriver() {
+    const confirmFinish =
+      window.confirm(
+        `Você terminou todos os procedimentos do motorista "${driver}"?\n\nDepois de finalizar, ele será removido da lista de pendentes.`
+      );
+
+    if (!confirmFinish) return;
+
+    onFinish();
   }
 
   return (
@@ -149,11 +176,32 @@ export default function DriverCodes({
 
           <button
             className="primary"
-            onClick={() => window.print()}
+            onClick={() =>
+              window.print()
+            }
           >
             Imprimir QR Codes
           </button>
         </div>
+      </div>
+
+      /*
+       * BOTÃO DE FINALIZAÇÃO
+       */
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "flex-end",
+          marginBottom: "20px",
+        }}
+      >
+        <button
+          className="primary"
+          onClick={finishDriver}
+          disabled={codes.length === 0}
+        >
+          ✓ Finalizar motorista
+        </button>
       </div>
 
       {codes.length === 0 ? (
@@ -171,7 +219,8 @@ export default function DriverCodes({
               <div className="barcodeBox">
                 <canvas
                   ref={(el) => {
-                    refs.current[index] = el;
+                    refs.current[index] =
+                      el;
                   }}
                 />
               </div>
