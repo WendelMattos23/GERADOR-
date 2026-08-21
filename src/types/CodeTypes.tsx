@@ -1,6 +1,10 @@
-export type CodeType = "barcode" | "qrcode";
+export type CodeType =
+  | "barcode"
+  | "qrcode";
 
-export type LayoutType = "vertical" | "grid";
+export type LayoutType =
+  | "vertical"
+  | "grid";
 
 export type SizeType =
   | "normal"

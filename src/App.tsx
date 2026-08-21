@@ -14,17 +14,12 @@ import type {
   StockItem,
 } from "./types/CodeTypes";
 
-type Page =
-  | "dashboard"
-  | "generator"
-  | "drivers";
+type Page = "dashboard" | "generator" | "drivers";
 
 function App() {
-  const [page, setPage] =
-    useState<Page>("dashboard");
+  const [page, setPage] = useState<Page>("dashboard");
 
-  const [codes, setCodes] =
-    useState<string[]>([]);
+  const [codes, setCodes] = useState<string[]>([]);
 
   const [type, setType] =
     useState<CodeType>("barcode");
@@ -45,27 +40,26 @@ function App() {
     useState<string[]>([]);
 
   /*
+   * ==============================
    * CARREGAR ESTOQUE
+   * ==============================
    */
+
   useEffect(() => {
     try {
-      const saved =
-        localStorage.getItem("stock");
+      const saved = localStorage.getItem("stock");
 
-      if (saved) {
-        const parsed =
-          JSON.parse(saved) as StockItem[];
+      if (!saved) return;
 
-        const compatible = parsed.map(
-          (item) => ({
-            ...item,
-            driver:
-              item.driver || "Sem motorista",
-          })
-        );
+      const parsed = JSON.parse(saved) as StockItem[];
 
-        setStock(compatible);
-      }
+      const compatible = parsed.map((item) => ({
+        ...item,
+        driver:
+          item.driver || "Sem motorista",
+      }));
+
+      setStock(compatible);
     } catch (error) {
       console.error(
         "Erro ao carregar estoque:",
@@ -75,8 +69,11 @@ function App() {
   }, []);
 
   /*
+   * ==============================
    * CARREGAR MOTORISTAS CONCLUÍDOS
+   * ==============================
    */
+
   useEffect(() => {
     try {
       const saved =
@@ -84,13 +81,12 @@ function App() {
           "completedDrivers"
         );
 
-      if (saved) {
-        const parsed =
-          JSON.parse(saved);
+      if (!saved) return;
 
-        if (Array.isArray(parsed)) {
-          setCompletedDrivers(parsed);
-        }
+      const parsed = JSON.parse(saved);
+
+      if (Array.isArray(parsed)) {
+        setCompletedDrivers(parsed);
       }
     } catch (error) {
       console.error(
@@ -101,8 +97,11 @@ function App() {
   }, []);
 
   /*
+   * ==============================
    * SALVAR ESTOQUE
+   * ==============================
    */
+
   useEffect(() => {
     localStorage.setItem(
       "stock",
@@ -111,18 +110,26 @@ function App() {
   }, [stock]);
 
   /*
+   * ==============================
    * SALVAR MOTORISTAS CONCLUÍDOS
+   * ==============================
    */
+
   useEffect(() => {
     localStorage.setItem(
       "completedDrivers",
-      JSON.stringify(completedDrivers)
+      JSON.stringify(
+        completedDrivers
+      )
     );
   }, [completedDrivers]);
 
   /*
+   * ==============================
    * GERADOR MANUAL
+   * ==============================
    */
+
   function handleGenerateCodes(
     list: string[]
   ) {
@@ -144,33 +151,58 @@ function App() {
   }
 
   /*
+   * ==============================
    * IMPORTAR EXCEL
+   * ==============================
+   *
+   * IMPORTANTE:
+   * A importação SUBSTITUI o estoque
+   * anterior.
+   *
+   * Isso evita que pacotes de uma
+   * importação antiga continuem
+   * aparecendo.
    */
+
   function handleImportExcel(
     items: StockItem[]
   ) {
-    setStock((prev) => [
-      ...items,
-      ...prev,
-    ]);
+    setStock(items);
+
+    setCodes([]);
+
+    /*
+     * Toda nova importação começa
+     * uma nova conferência.
+     */
+    setCompletedDrivers([]);
+
+    setSelectedDriver(null);
 
     setPage("drivers");
   }
 
   /*
+   * ==============================
    * REMOVER ITEM
+   * ==============================
    */
+
   function removeItem(id: string) {
     setStock((prev) =>
       prev.filter(
-        (item) => item.id !== id
+        (item) =>
+          item.id !== id
       )
     );
   }
 
   /*
-   * LIMPAR TODO O ESTOQUE
+   * ==============================
+   * LIMPAR ESTOQUE
+   * ==============================
    */
+
   function clearStock() {
     const confirmDelete =
       window.confirm(
@@ -183,28 +215,44 @@ function App() {
     setCodes([]);
     setSelectedDriver(null);
     setCompletedDrivers([]);
+
+    localStorage.removeItem("stock");
+    localStorage.removeItem(
+      "completedDrivers"
+    );
   }
 
   /*
+   * ==============================
    * TODOS OS MOTORISTAS
+   * ==============================
    */
+
   const allDrivers = useMemo(() => {
     return Array.from(
       new Set(
         stock
-          .map((item) => item.driver)
+          .map(
+            (item) =>
+              item.driver
+          )
           .filter(Boolean)
       )
     );
   }, [stock]);
 
   /*
+   * ==============================
    * MOTORISTAS PENDENTES
+   * ==============================
    */
+
   const drivers = useMemo(() => {
     return allDrivers.filter(
       (driver) =>
-        !completedDrivers.includes(driver)
+        !completedDrivers.includes(
+          driver
+        )
     );
   }, [
     allDrivers,
@@ -212,8 +260,11 @@ function App() {
   ]);
 
   /*
+   * ==============================
    * FINALIZAR MOTORISTA
+   * ==============================
    */
+
   function finishDriver(
     driver: string
   ) {
@@ -232,18 +283,24 @@ function App() {
   }
 
   /*
-   * QUANTIDADE DE AWBs
+   * ==============================
+   * TOTAIS
+   * ==============================
    */
+
   const totalAWBs = stock.length;
 
-  /*
-   * QUANTIDADE DE QR CODES
-   */
   const totalQRCodes =
     stock.filter(
       (item) =>
         item.type === "qrcode"
     ).length;
+
+  /*
+   * ==============================
+   * INTERFACE
+   * ==============================
+   */
 
   return (
     <div className="app">
@@ -291,9 +348,9 @@ function App() {
 
       <main>
 
-        {/* ======================== */}
+        {/* ====================== */}
         {/* DASHBOARD */}
-        {/* ======================== */}
+        {/* ====================== */}
 
         {page === "dashboard" && (
 
@@ -391,16 +448,13 @@ function App() {
                         </strong>
 
                         <small>
-
                           {item.driver}
                           {" • "}
                           {item.type}
                           {" • "}
-
                           {new Date(
                             item.createdAt
                           ).toLocaleString()}
-
                         </small>
 
                       </div>
@@ -436,9 +490,9 @@ function App() {
 
         )}
 
-        {/* ======================== */}
+        {/* ====================== */}
         {/* GERADOR */}
-        {/* ======================== */}
+        {/* ====================== */}
 
         {page === "generator" && (
 
@@ -467,9 +521,9 @@ function App() {
 
         )}
 
-        {/* ======================== */}
+        {/* ====================== */}
         {/* MOTORISTAS */}
-        {/* ======================== */}
+        {/* ====================== */}
 
         {page === "drivers" && (
 

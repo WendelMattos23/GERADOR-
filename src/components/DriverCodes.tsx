@@ -13,13 +13,9 @@ import type {
 
 type Props = {
   driver: string;
-
   stock: StockItem[];
-
   size: SizeType;
-
   onBack: () => void;
-
   onFinish: () => void;
 };
 
@@ -63,16 +59,19 @@ export default function DriverCodes({
 
   /*
    * PEGAR SOMENTE AS AWBs
-   * DO MOTORISTA SELECIONADO
+   * DO MOTORISTA
    */
-  const codes = stock.filter(
-    (item) =>
-      item.driver === driver
-  );
+
+  const codes =
+    stock.filter(
+      (item) =>
+        item.driver === driver
+    );
 
   /*
    * GERAR QR CODES
    */
+
   useEffect(() => {
 
     refs.current =
@@ -99,12 +98,10 @@ export default function DriverCodes({
           (error) => {
 
             if (error) {
-
               console.error(
                 "Erro ao gerar QR Code:",
                 error
               );
-
             }
 
           }
@@ -119,8 +116,9 @@ export default function DriverCodes({
   ]);
 
   /*
-   * COPIAR UMA AWB
+   * COPIAR
    */
+
   function copy(
     code: string
   ) {
@@ -140,6 +138,7 @@ export default function DriverCodes({
   /*
    * COPIAR TODAS
    */
+
   function copyAll() {
 
     const text =
@@ -163,8 +162,9 @@ export default function DriverCodes({
   }
 
   /*
-   * FINALIZAR MOTORISTA
+   * FINALIZAR
    */
+
   function finishDriver() {
 
     const confirmFinish =
@@ -180,14 +180,7 @@ export default function DriverCodes({
   }
 
   return (
-
-    <section
-      className="preview driverCodes"
-    >
-
-      {/* ====================== */}
-      {/* CABEÇALHO */}
-      {/* ====================== */}
+    <section className="preview driverCodes">
 
       <div className="previewTop">
 
@@ -237,9 +230,7 @@ export default function DriverCodes({
 
       </div>
 
-      {/* ====================== */}
-      {/* FINALIZAR */}
-      {/* ====================== */}
+      {/* FINALIZAR MOTORISTA */}
 
       <div
         style={{
@@ -264,17 +255,13 @@ export default function DriverCodes({
 
       </div>
 
-      {/* ====================== */}
-      {/* QR CODES */}
-      {/* ====================== */}
+      {/* QR CODES EM GRADE */}
 
       {codes.length === 0 ? (
 
         <div className="empty">
-
           Nenhuma AWB encontrada
           para este motorista.
-
         </div>
 
       ) : (
@@ -317,12 +304,10 @@ export default function DriverCodes({
                     )
                   }
                 >
-
                   {copied ===
                   item.code
                     ? "Copiado!"
                     : "Copiar"}
-
                 </button>
 
               </div>
@@ -335,6 +320,5 @@ export default function DriverCodes({
       )}
 
     </section>
-
   );
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import * as XLSX from "xlsx";
+
 import type { StockItem } from "../types/CodeTypes";
 
 type Props = {
@@ -9,34 +10,78 @@ type Props = {
 export default function ExcelImport({
   onImport,
 }: Props) {
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState("");
+  const [loading, setLoading] =
+    useState(false);
 
-  function normalizarData(valor: unknown): string | null {
-    if (valor === null || valor === undefined || valor === "") {
+  const [message, setMessage] =
+    useState("");
+
+  /*
+   * ==============================
+   * NORMALIZAR DATA
+   * ==============================
+   */
+
+  function normalizarData(
+    valor: unknown
+  ): string | null {
+
+    if (
+      valor === null ||
+      valor === undefined ||
+      valor === ""
+    ) {
       return null;
     }
 
     /*
-     * DATA JÁ É UM OBJETO DATE
+     * DATE
      */
-    if (valor instanceof Date && !isNaN(valor.getTime())) {
-      const dia = String(valor.getDate()).padStart(2, "0");
-      const mes = String(valor.getMonth() + 1).padStart(2, "0");
-      const ano = valor.getFullYear();
+
+    if (
+      valor instanceof Date &&
+      !isNaN(valor.getTime())
+    ) {
+      const dia =
+        String(
+          valor.getDate()
+        ).padStart(2, "0");
+
+      const mes =
+        String(
+          valor.getMonth() + 1
+        ).padStart(2, "0");
+
+      const ano =
+        valor.getFullYear();
 
       return `${dia}/${mes}/${ano}`;
     }
 
     /*
-     * EXCEL PODE RETORNAR NÚMERO SERIAL
+     * NÚMERO SERIAL DO EXCEL
      */
-    if (typeof valor === "number") {
-      const data = XLSX.SSF.parse_date_code(valor);
+
+    if (
+      typeof valor === "number"
+    ) {
+      const data =
+        XLSX.SSF.parse_date_code(
+          valor
+        );
 
       if (data) {
-        const dia = String(data.d).padStart(2, "0");
-        const mes = String(data.m).padStart(2, "0");
+        const dia =
+          String(data.d).padStart(
+            2,
+            "0"
+          );
+
+        const mes =
+          String(data.m).padStart(
+            2,
+            "0"
+          );
 
         return `${dia}/${mes}/${data.y}`;
       }
@@ -45,7 +90,9 @@ export default function ExcelImport({
     /*
      * TEXTO
      */
-    const texto = String(valor).trim();
+
+    const texto =
+      String(valor).trim();
 
     if (!texto) {
       return null;
@@ -54,14 +101,28 @@ export default function ExcelImport({
     /*
      * DD/MM/YYYY
      */
-    const matchBR = texto.match(
-      /^(\d{1,2})\/(\d{1,2})\/(\d{4})/
-    );
+
+    const matchBR =
+      texto.match(
+        /^(\d{1,2})\/(\d{1,2})\/(\d{4})/
+      );
 
     if (matchBR) {
-      const dia = matchBR[1].padStart(2, "0");
-      const mes = matchBR[2].padStart(2, "0");
-      const ano = matchBR[3];
+
+      const dia =
+        matchBR[1].padStart(
+          2,
+          "0"
+        );
+
+      const mes =
+        matchBR[2].padStart(
+          2,
+          "0"
+        );
+
+      const ano =
+        matchBR[3];
 
       return `${dia}/${mes}/${ano}`;
     }
@@ -69,27 +130,28 @@ export default function ExcelImport({
     /*
      * YYYY-MM-DD
      */
-    const matchISO = texto.match(
-      /^(\d{4})-(\d{1,2})-(\d{1,2})/
-    );
+
+    const matchISO =
+      texto.match(
+        /^(\d{4})-(\d{1,2})-(\d{1,2})/
+      );
 
     if (matchISO) {
-      const ano = matchISO[1];
-      const mes = matchISO[2].padStart(2, "0");
-      const dia = matchISO[3].padStart(2, "0");
 
-      return `${dia}/${mes}/${ano}`;
-    }
+      const ano =
+        matchISO[1];
 
-    /*
-     * TENTA INTERPRETAR DATA DO JAVASCRIPT
-     */
-    const data = new Date(texto);
+      const mes =
+        matchISO[2].padStart(
+          2,
+          "0"
+        );
 
-    if (!isNaN(data.getTime())) {
-      const dia = String(data.getDate()).padStart(2, "0");
-      const mes = String(data.getMonth() + 1).padStart(2, "0");
-      const ano = data.getFullYear();
+      const dia =
+        matchISO[3].padStart(
+          2,
+          "0"
+        );
 
       return `${dia}/${mes}/${ano}`;
     }
@@ -97,37 +159,60 @@ export default function ExcelImport({
     return null;
   }
 
+  /*
+   * ==============================
+   * DATA DE HOJE
+   * ==============================
+   */
+
   function dataHoje(): string {
-    const hoje = new Date();
 
-    const dia = String(
-      hoje.getDate()
-    ).padStart(2, "0");
+    const hoje =
+      new Date();
 
-    const mes = String(
-      hoje.getMonth() + 1
-    ).padStart(2, "0");
+    const dia =
+      String(
+        hoje.getDate()
+      ).padStart(2, "0");
 
-    const ano = hoje.getFullYear();
+    const mes =
+      String(
+        hoje.getMonth() + 1
+      ).padStart(2, "0");
+
+    const ano =
+      hoje.getFullYear();
 
     return `${dia}/${mes}/${ano}`;
   }
 
+  /*
+   * ==============================
+   * IMPORTAR
+   * ==============================
+   */
+
   function importarArquivo(
     event: React.ChangeEvent<HTMLInputElement>
   ) {
-    const file = event.target.files?.[0];
+
+    const file =
+      event.target.files?.[0];
 
     if (!file) return;
 
     setLoading(true);
     setMessage("");
 
-    const reader = new FileReader();
+    const reader =
+      new FileReader();
 
     reader.onload = (e) => {
+
       try {
-        const data = e.target?.result;
+
+        const data =
+          e.target?.result;
 
         if (!data) {
           throw new Error(
@@ -135,23 +220,34 @@ export default function ExcelImport({
           );
         }
 
-        const workbook = XLSX.read(data, {
-          type: "array",
-          cellDates: true,
-        });
+        const workbook =
+          XLSX.read(data, {
+            type: "array",
+            cellDates: true,
+          });
 
         /*
-         * PRIMEIRA ABA DA PLANILHA
+         * PRIMEIRA ABA
          */
+
         const sheetName =
           workbook.SheetNames[0];
 
+        if (!sheetName) {
+          throw new Error(
+            "A planilha não possui abas."
+          );
+        }
+
         const sheet =
-          workbook.Sheets[sheetName];
+          workbook.Sheets[
+            sheetName
+          ];
 
         /*
-         * CONVERTE PARA ARRAY
+         * TRANSFORMAR EM ARRAY
          */
+
         const rows =
           XLSX.utils.sheet_to_json<
             unknown[]
@@ -163,168 +259,252 @@ export default function ExcelImport({
         /*
          * COLUNAS
          *
-         * A = índice 0 = AWB
-         * L = índice 11 = MOTORISTA
-         * N = índice 13 = DATA
+         * A = 0 = AWB
+         * L = 11 = MOTORISTA
+         * N = 13 = DATA
          */
+
         const AWB_INDEX = 0;
         const DRIVER_INDEX = 11;
         const DATE_INDEX = 13;
 
         /*
-         * DATA DE HOJE
+         * HOJE
          */
-        const hoje = dataHoje();
 
-        const items: StockItem[] = [];
+        const hoje =
+          dataHoje();
+
+        /*
+         * RESULTADO
+         */
+
+        const items: StockItem[] =
+          [];
+
+        /*
+         * CONTADORES
+         */
 
         let ignoradosHoje = 0;
         let ignoradosSemData = 0;
         let ignoradosSemMotorista = 0;
         let ignoradosSemAWB = 0;
+        let duplicados = 0;
 
         /*
-         * EVITA DUPLICADOS
+         * EVITAR AWB DUPLICADA
          */
-        const codigos = new Set<string>();
 
-        rows.forEach((row, index) => {
-          /*
-           * PULA CABEÇALHO
-           */
-          if (index < 2) {
-            return;
+        const codigos =
+          new Set<string>();
+
+        /*
+         * PROCESSAR LINHAS
+         */
+
+        rows.forEach(
+          (row, index) => {
+
+            /*
+             * Pular cabeçalho
+             */
+
+            if (index < 2) {
+              return;
+            }
+
+            const awb =
+              String(
+                row[AWB_INDEX] ?? ""
+              ).trim();
+
+            const driver =
+              String(
+                row[DRIVER_INDEX] ?? ""
+              ).trim();
+
+            const dataPacote =
+              normalizarData(
+                row[DATE_INDEX]
+              );
+
+            /*
+             * SEM AWB
+             */
+
+            if (!awb) {
+              ignoradosSemAWB++;
+              return;
+            }
+
+            /*
+             * SEM MOTORISTA
+             */
+
+            if (!driver) {
+              ignoradosSemMotorista++;
+              return;
+            }
+
+            /*
+             * SEM DATA
+             */
+
+            if (!dataPacote) {
+              ignoradosSemData++;
+              return;
+            }
+
+            /*
+             * ==================================
+             * REGRA PRINCIPAL
+             * ==================================
+             *
+             * Tudo que for de HOJE é ignorado.
+             *
+             * Exemplo:
+             *
+             * Hoje = 21/08/2026
+             *
+             * 20/08 → ENTRA
+             * 19/08 → ENTRA
+             * 21/08 → NÃO ENTRA
+             */
+
+            if (
+              dataPacote === hoje
+            ) {
+              ignoradosHoje++;
+              return;
+            }
+
+            /*
+             * DUPLICADO
+             */
+
+            if (
+              codigos.has(awb)
+            ) {
+              duplicados++;
+              return;
+            }
+
+            codigos.add(awb);
+
+            /*
+             * ADICIONAR
+             */
+
+            items.push({
+              id:
+                crypto.randomUUID(),
+
+              code: awb,
+
+              type: "qrcode",
+
+              driver: driver,
+
+              createdAt:
+                Date.now(),
+            });
+
           }
+        );
 
-          const awb = String(
-            row[AWB_INDEX] ?? ""
-          ).trim();
-
-          const driver = String(
-            row[DRIVER_INDEX] ?? ""
-          ).trim();
-
-          const dataPacote =
-            normalizarData(
-              row[DATE_INDEX]
-            );
-
-          /*
-           * SEM AWB
-           */
-          if (!awb) {
-            ignoradosSemAWB++;
-            return;
-          }
-
-          /*
-           * SEM MOTORISTA
-           */
-          if (!driver) {
-            ignoradosSemMotorista++;
-            return;
-          }
-
-          /*
-           * SEM DATA
-           */
-          if (!dataPacote) {
-            ignoradosSemData++;
-            return;
-          }
-
-          /*
-           * ⭐ REGRA PRINCIPAL
-           *
-           * PACOTES DO DIA DE HOJE
-           * NÃO ENTRAM.
-           */
-          if (dataPacote === hoje) {
-            ignoradosHoje++;
-            return;
-          }
-
-          /*
-           * EVITA DUPLICADOS
-           */
-          if (codigos.has(awb)) {
-            return;
-          }
-
-          codigos.add(awb);
-
-          items.push({
-            id: crypto.randomUUID(),
-            code: awb,
-            type: "qrcode",
-            driver,
-            createdAt: Date.now(),
-          });
-        });
+        /*
+         * ENVIAR PARA O APP
+         */
 
         onImport(items);
 
         /*
          * MENSAGEM
          */
-        setMessage(
-          `Importados ${items.length} pacotes antigos. ` +
-          `${ignoradosHoje} pacotes de hoje (${hoje}) foram ignorados.`
-        );
-      } catch (error) {
-        console.error(error);
 
         setMessage(
-          "Erro ao importar a planilha."
+          `Importados ${items.length} pacotes antigos. ` +
+          `${ignoradosHoje} pacotes de hoje (${hoje}) foram ignorados.` +
+          (duplicados > 0
+            ? ` ${duplicados} duplicados foram ignorados.`
+            : "")
         );
+
+      } catch (error) {
+
+        console.error(
+          "Erro ao importar:",
+          error
+        );
+
+        setMessage(
+          "Erro ao importar a planilha. Verifique o arquivo."
+        );
+
       } finally {
+
         setLoading(false);
+
       }
+
     };
 
     reader.onerror = () => {
+
       setLoading(false);
 
       setMessage(
         "Erro ao ler o arquivo."
       );
+
     };
 
-    reader.readAsArrayBuffer(file);
+    reader.readAsArrayBuffer(
+      file
+    );
 
     /*
-     * Permite selecionar o mesmo arquivo novamente
+     * Permite selecionar
+     * o mesmo arquivo novamente.
      */
+
     event.target.value = "";
   }
 
+  /*
+   * ==============================
+   * INTERFACE
+   * ==============================
+   */
+
   return (
     <section className="panel excelImport">
-      <h2>Importar planilha</h2>
+
+      <h2>
+        Importar planilha
+      </h2>
 
       <p>
         A planilha deve possuir:
       </p>
 
       <p>
-        <strong>
-          A
-        </strong>{" "}
-        → AWB
+        <strong>A</strong>
+        {" → "}
+        AWB
       </p>
 
       <p>
-        <strong>
-          L
-        </strong>{" "}
-        → Motorista
+        <strong>L</strong>
+        {" → "}
+        Motorista
       </p>
 
       <p>
-        <strong>
-          N
-        </strong>{" "}
-        → Data
+        <strong>N</strong>
+        {" → "}
+        Data
       </p>
 
       <p
@@ -333,8 +513,9 @@ export default function ExcelImport({
           color: "#00ffb3",
         }}
       >
-        Pacotes da data de hoje serão
-        automaticamente ignorados.
+        Pacotes da data de hoje
+        serão automaticamente
+        ignorados.
       </p>
 
       <label
@@ -360,7 +541,9 @@ export default function ExcelImport({
         id="excelFile"
         type="file"
         accept=".xlsx,.xls,.csv"
-        onChange={importarArquivo}
+        onChange={
+          importarArquivo
+        }
         disabled={loading}
         style={{
           display: "none",
@@ -368,10 +551,13 @@ export default function ExcelImport({
       />
 
       {message && (
+
         <p className="importMessage">
           {message}
         </p>
+
       )}
+
     </section>
   );
 }
