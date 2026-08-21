@@ -1,5 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+
 import QRCode from "qrcode";
+
 import type {
   SizeType,
   StockItem,
@@ -7,7 +13,9 @@ import type {
 
 type Props = {
   driver: string;
+
   stock: StockItem[];
+
   size: SizeType;
 
   onBack: () => void;
@@ -15,7 +23,9 @@ type Props = {
   onFinish: () => void;
 };
 
-function getConfig(size: SizeType) {
+function getConfig(
+  size: SizeType
+) {
   if (size === "extra") {
     return {
       qr: 240,
@@ -40,6 +50,7 @@ export default function DriverCodes({
   onBack,
   onFinish,
 }: Props) {
+
   const refs = useRef<
     (HTMLCanvasElement | null)[]
   >([]);
@@ -47,7 +58,8 @@ export default function DriverCodes({
   const [copied, setCopied] =
     useState<string | null>(null);
 
-  const config = getConfig(size);
+  const config =
+    getConfig(size);
 
   /*
    * PEGAR SOMENTE AS AWBs
@@ -62,40 +74,57 @@ export default function DriverCodes({
    * GERAR QR CODES
    */
   useEffect(() => {
-    refs.current = refs.current.slice(
-      0,
-      codes.length
+
+    refs.current =
+      refs.current.slice(
+        0,
+        codes.length
+      );
+
+    codes.forEach(
+      (item, index) => {
+
+        const canvas =
+          refs.current[index];
+
+        if (!canvas) return;
+
+        QRCode.toCanvas(
+          canvas,
+          item.code,
+          {
+            width: config.qr,
+            margin: 2,
+          },
+          (error) => {
+
+            if (error) {
+
+              console.error(
+                "Erro ao gerar QR Code:",
+                error
+              );
+
+            }
+
+          }
+        );
+
+      }
     );
 
-    codes.forEach((item, index) => {
-      const canvas =
-        refs.current[index];
-
-      if (!canvas) return;
-
-      QRCode.toCanvas(
-        canvas,
-        item.code,
-        {
-          width: config.qr,
-          margin: 2,
-        },
-        (error) => {
-          if (error) {
-            console.error(
-              "Erro ao gerar QR Code:",
-              error
-            );
-          }
-        }
-      );
-    });
-  }, [codes, config.qr]);
+  }, [
+    codes,
+    config.qr,
+  ]);
 
   /*
    * COPIAR UMA AWB
    */
-  function copy(code: string) {
+  function copy(
+    code: string
+  ) {
+
     navigator.clipboard.writeText(
       code
     );
@@ -105,15 +134,21 @@ export default function DriverCodes({
     setTimeout(() => {
       setCopied(null);
     }, 1200);
+
   }
 
   /*
-   * COPIAR TODAS AS AWBs
+   * COPIAR TODAS
    */
   function copyAll() {
-    const text = codes
-      .map((item) => item.code)
-      .join("\n");
+
+    const text =
+      codes
+        .map(
+          (item) =>
+            item.code
+        )
+        .join("\n");
 
     navigator.clipboard.writeText(
       text
@@ -124,29 +159,40 @@ export default function DriverCodes({
     setTimeout(() => {
       setCopied(null);
     }, 1200);
+
   }
 
   /*
    * FINALIZAR MOTORISTA
-   *
-   * Antes de finalizar, pergunta
-   * se o usuário realmente terminou.
    */
   function finishDriver() {
+
     const confirmFinish =
       window.confirm(
         `Você terminou todos os procedimentos do motorista "${driver}"?\n\nDepois de finalizar, ele será removido da lista de pendentes.`
       );
 
-    if (!confirmFinish) return;
+    if (!confirmFinish) {
+      return;
+    }
 
     onFinish();
   }
 
   return (
-    <section className="preview driverCodes">
+
+    <section
+      className="preview driverCodes"
+    >
+
+      {/* ====================== */}
+      {/* CABEÇALHO */}
+      {/* ====================== */}
+
       <div className="previewTop">
+
         <div>
+
           <button
             className="secondary backButton"
             onClick={onBack}
@@ -154,7 +200,9 @@ export default function DriverCodes({
             ← Voltar
           </button>
 
-          <h2>{driver}</h2>
+          <h2>
+            {driver}
+          </h2>
 
           <span>
             {codes.length}{" "}
@@ -162,9 +210,11 @@ export default function DriverCodes({
               ? "AWB"
               : "AWBs"}
           </span>
+
         </div>
 
         <div className="driverActions">
+
           <button
             className="secondary"
             onClick={copyAll}
@@ -182,71 +232,109 @@ export default function DriverCodes({
           >
             Imprimir QR Codes
           </button>
+
         </div>
+
       </div>
 
-      /*
-       * BOTÃO DE FINALIZAÇÃO
-       */
+      {/* ====================== */}
+      {/* FINALIZAR */}
+      {/* ====================== */}
+
       <div
         style={{
           display: "flex",
-          justifyContent: "flex-end",
+          justifyContent:
+            "flex-end",
           marginBottom: "20px",
         }}
       >
+
         <button
           className="primary"
-          onClick={finishDriver}
-          disabled={codes.length === 0}
+          onClick={
+            finishDriver
+          }
+          disabled={
+            codes.length === 0
+          }
         >
           ✓ Finalizar motorista
         </button>
+
       </div>
 
+      {/* ====================== */}
+      {/* QR CODES */}
+      {/* ====================== */}
+
       {codes.length === 0 ? (
+
         <div className="empty">
-          Nenhuma AWB encontrada para este
-          motorista.
+
+          Nenhuma AWB encontrada
+          para este motorista.
+
         </div>
+
       ) : (
+
         <div className="grid driverGrid">
-          {codes.map((item, index) => (
-            <div
-              className="codeItem"
-              key={item.id}
-            >
-              <div className="barcodeBox">
-                <canvas
-                  ref={(el) => {
-                    refs.current[index] =
-                      el;
-                  }}
-                />
+
+          {codes.map(
+            (item, index) => (
+
+              <div
+                className="codeItem"
+                key={item.id}
+              >
+
+                <div className="barcodeBox">
+
+                  <canvas
+                    ref={(el) => {
+                      refs.current[
+                        index
+                      ] = el;
+                    }}
+                  />
+
+                </div>
+
+                <strong>
+                  {item.code}
+                </strong>
+
+                <small>
+                  {item.driver}
+                </small>
+
+                <button
+                  className="secondary"
+                  onClick={() =>
+                    copy(
+                      item.code
+                    )
+                  }
+                >
+
+                  {copied ===
+                  item.code
+                    ? "Copiado!"
+                    : "Copiar"}
+
+                </button>
+
               </div>
 
-              <strong>
-                {item.code}
-              </strong>
+            )
+          )}
 
-              <small>
-                {item.driver}
-              </small>
-
-              <button
-                className="secondary"
-                onClick={() =>
-                  copy(item.code)
-                }
-              >
-                {copied === item.code
-                  ? "Copiado!"
-                  : "Copiar"}
-              </button>
-            </div>
-          ))}
         </div>
+
       )}
+
     </section>
+
   );
 }

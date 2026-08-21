@@ -41,6 +41,9 @@ function App() {
   const [selectedDriver, setSelectedDriver] =
     useState<string | null>(null);
 
+  const [completedDrivers, setCompletedDrivers] =
+    useState<string[]>([]);
+
   /*
    * CARREGAR ESTOQUE
    */
@@ -50,14 +53,9 @@ function App() {
         localStorage.getItem("stock");
 
       if (saved) {
-        const parsed = JSON.parse(
-          saved
-        ) as StockItem[];
+        const parsed =
+          JSON.parse(saved) as StockItem[];
 
-        /*
-         * Compatibilidade com registros
-         * antigos que não possuíam motorista.
-         */
         const compatible = parsed.map(
           (item) => ({
             ...item,
@@ -77,6 +75,32 @@ function App() {
   }, []);
 
   /*
+   * CARREGAR MOTORISTAS CONCLUÍDOS
+   */
+  useEffect(() => {
+    try {
+      const saved =
+        localStorage.getItem(
+          "completedDrivers"
+        );
+
+      if (saved) {
+        const parsed =
+          JSON.parse(saved);
+
+        if (Array.isArray(parsed)) {
+          setCompletedDrivers(parsed);
+        }
+      }
+    } catch (error) {
+      console.error(
+        "Erro ao carregar motoristas concluídos:",
+        error
+      );
+    }
+  }, []);
+
+  /*
    * SALVAR ESTOQUE
    */
   useEffect(() => {
@@ -85,6 +109,16 @@ function App() {
       JSON.stringify(stock)
     );
   }, [stock]);
+
+  /*
+   * SALVAR MOTORISTAS CONCLUÍDOS
+   */
+  useEffect(() => {
+    localStorage.setItem(
+      "completedDrivers",
+      JSON.stringify(completedDrivers)
+    );
+  }, [completedDrivers]);
 
   /*
    * GERADOR MANUAL
@@ -140,7 +174,7 @@ function App() {
   function clearStock() {
     const confirmDelete =
       window.confirm(
-        "Tem certeza que deseja apagar todos os códigos?"
+        "Tem certeza que deseja apagar todos os códigos e reiniciar os motoristas?"
       );
 
     if (!confirmDelete) return;
@@ -148,12 +182,13 @@ function App() {
     setStock([]);
     setCodes([]);
     setSelectedDriver(null);
+    setCompletedDrivers([]);
   }
 
   /*
-   * MOTORISTAS
+   * TODOS OS MOTORISTAS
    */
-  const drivers = useMemo(() => {
+  const allDrivers = useMemo(() => {
     return Array.from(
       new Set(
         stock
@@ -164,6 +199,39 @@ function App() {
   }, [stock]);
 
   /*
+   * MOTORISTAS PENDENTES
+   */
+  const drivers = useMemo(() => {
+    return allDrivers.filter(
+      (driver) =>
+        !completedDrivers.includes(driver)
+    );
+  }, [
+    allDrivers,
+    completedDrivers,
+  ]);
+
+  /*
+   * FINALIZAR MOTORISTA
+   */
+  function finishDriver(
+    driver: string
+  ) {
+    setCompletedDrivers((prev) => {
+      if (prev.includes(driver)) {
+        return prev;
+      }
+
+      return [
+        ...prev,
+        driver,
+      ];
+    });
+
+    setSelectedDriver(null);
+  }
+
+  /*
    * QUANTIDADE DE AWBs
    */
   const totalAWBs = stock.length;
@@ -171,13 +239,17 @@ function App() {
   /*
    * QUANTIDADE DE QR CODES
    */
-  const totalQRCodes = stock.filter(
-    (item) => item.type === "qrcode"
-  ).length;
+  const totalQRCodes =
+    stock.filter(
+      (item) =>
+        item.type === "qrcode"
+    ).length;
 
   return (
     <div className="app">
+
       <header>
+
         <h1>
           Sistema de Estoque Digital
         </h1>
@@ -188,6 +260,7 @@ function App() {
         </p>
 
         <div className="nav">
+
           <button
             onClick={() =>
               setPage("dashboard")
@@ -211,14 +284,25 @@ function App() {
           >
             Motoristas
           </button>
+
         </div>
+
       </header>
 
       <main>
+
+        {/* ======================== */}
+        {/* DASHBOARD */}
+        {/* ======================== */}
+
         {page === "dashboard" && (
+
           <section className="dashboard">
+
             <div className="cards">
+
               <div className="card">
+
                 <h3>
                   Total de códigos
                 </h3>
@@ -226,9 +310,11 @@ function App() {
                 <p>
                   {totalAWBs}
                 </p>
+
               </div>
 
               <div className="card">
+
                 <h3>
                   QR Codes
                 </h3>
@@ -236,17 +322,21 @@ function App() {
                 <p>
                   {totalQRCodes}
                 </p>
+
               </div>
 
               <div className="card">
+
                 <h3>
-                  Motoristas
+                  Motoristas pendentes
                 </h3>
 
                 <p>
                   {drivers.length}
                 </p>
+
               </div>
+
             </div>
 
             <ExcelImport
@@ -256,6 +346,7 @@ function App() {
             />
 
             <div className="dashboardActions">
+
               <button
                 className="primary"
                 onClick={() =>
@@ -271,33 +362,47 @@ function App() {
               >
                 Limpar estoque
               </button>
+
             </div>
 
             <div className="table">
+
               {stock.length === 0 ? (
+
                 <p className="empty">
                   Nenhum item no estoque
                 </p>
+
               ) : (
+
                 stock
                   .slice(0, 50)
                   .map((item) => (
+
                     <div
                       className="row"
                       key={item.id}
                     >
+
                       <div>
+
                         <strong>
                           {item.code}
                         </strong>
 
                         <small>
-                          {item.driver} •{" "}
-                          {item.type} •{" "}
+
+                          {item.driver}
+                          {" • "}
+                          {item.type}
+                          {" • "}
+
                           {new Date(
                             item.createdAt
                           ).toLocaleString()}
+
                         </small>
+
                       </div>
 
                       <button
@@ -309,22 +414,36 @@ function App() {
                       >
                         Remover
                       </button>
+
                     </div>
+
                   ))
+
               )}
 
               {stock.length > 50 && (
+
                 <p className="empty">
                   Mostrando os primeiros
                   50 registros.
                 </p>
+
               )}
+
             </div>
+
           </section>
+
         )}
 
+        {/* ======================== */}
+        {/* GERADOR */}
+        {/* ======================== */}
+
         {page === "generator" && (
+
           <>
+
             <CodeForm
               setCodes={
                 handleGenerateCodes
@@ -343,22 +462,41 @@ function App() {
               layout={layout}
               size={size}
             />
+
           </>
+
         )}
 
+        {/* ======================== */}
+        {/* MOTORISTAS */}
+        {/* ======================== */}
+
         {page === "drivers" && (
+
           <>
-{selectedDriver !== null ? (
-  <DriverCodes
-    driver={selectedDriver}
-    stock={stock}
-    size={size}
-    onBack={() =>
-      setSelectedDriver(null)
-    }
-  />
-) : (
+
+            {selectedDriver !== null ? (
+
+              <DriverCodes
+                driver={selectedDriver}
+                stock={stock}
+                size={size}
+
+                onBack={() =>
+                  setSelectedDriver(null)
+                }
+
+                onFinish={() =>
+                  finishDriver(
+                    selectedDriver
+                  )
+                }
+              />
+
+            ) : (
+
               <>
+
                 <ExcelImport
                   onImport={
                     handleImportExcel
@@ -367,6 +505,9 @@ function App() {
 
                 <DriverList
                   stock={stock}
+                  completedDrivers={
+                    completedDrivers
+                  }
                   onSelectDriver={(
                     driver
                   ) =>
@@ -375,10 +516,15 @@ function App() {
                     )
                   }
                 />
+
               </>
+
             )}
+
           </>
+
         )}
+
       </main>
 
       <button
@@ -392,6 +538,7 @@ function App() {
       >
         ↑ Topo
       </button>
+
     </div>
   );
 }
